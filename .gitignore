@@ -1,0 +1,13 @@
+node_modules
+dist
+build
+.vercel
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+uploads/*
+!uploads/.gitkeep
+coverage
+*.log
+.DS_Store

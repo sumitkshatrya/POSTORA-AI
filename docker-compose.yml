@@ -1,0 +1,76 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - postora_mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - postora_redis_data:/data
+
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      MONGODB_URI: mongodb://mongo:27017/postora_ai
+      REDIS_URL: redis://redis:6379
+      CLIENT_ORIGIN: http://localhost:5173
+      CORS_ALLOWLIST: http://localhost:5173,http://localhost:8080
+      JWT_SECRET: change-this-to-a-strong-64-char-secret-for-local-docker
+      TOKEN_ENCRYPTION_KEY: change-this-to-a-separate-64-char-encryption-key-for-docker
+      PUBLIC_API_URL: http://localhost:4000
+      AI_PROVIDER: gemini
+      GEMINI_MODEL: gemini-2.5-flash
+      AI_ALLOW_STRUCTURED_FALLBACK: "true"
+    volumes:
+      - postora_uploads:/app/uploads
+    depends_on:
+      - mongo
+      - redis
+
+  worker:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    command: ["node", "dist/worker.js"]
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/postora_ai
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: change-this-to-a-strong-64-char-secret-for-local-docker
+      TOKEN_ENCRYPTION_KEY: change-this-to-a-separate-64-char-encryption-key-for-docker
+      PUBLIC_API_URL: http://localhost:4000
+      AI_PROVIDER: gemini
+      AI_ALLOW_STRUCTURED_FALLBACK: "true"
+    depends_on:
+      - mongo
+      - redis
+      - api
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: /api/v1
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+volumes:
+  postora_mongo_data:
+  postora_redis_data:
+  postora_uploads:

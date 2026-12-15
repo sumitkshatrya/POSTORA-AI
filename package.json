@@ -1,0 +1,17 @@
+{
+  "name": "postora-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Postora AI — The Creative Command Center for AI-powered social media content creation, approval, scheduling, and publishing.",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:worker": "npm --prefix backend run worker",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "test:backend": "npm --prefix backend test",
+    "test:frontend": "npm --prefix frontend test",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+    "seed": "npm --prefix backend run seed"
+  }
+}
