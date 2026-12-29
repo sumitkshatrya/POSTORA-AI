@@ -11,3 +11,8 @@ uploads/*
 coverage
 *.log
 .DS_Store
+
+# Local environment configuration
+.env.*
+!.env.example
+!.env.*.example
