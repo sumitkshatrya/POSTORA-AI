@@ -50,11 +50,13 @@ export const factualClaimOutputSchema = z.object({
   warning: z
     .string()
     .nullish()
-    .transform((v) => v || undefined),
+    .transform((v) => v || undefined)
+    .optional(),
   explanation: z
     .string()
     .nullish()
-    .transform((v) => v || undefined),
+    .transform((v) => v || undefined)
+    .optional(),
 });
 
 export const generatedVariantSchema = z.object({
